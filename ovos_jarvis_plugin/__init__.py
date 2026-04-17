@@ -1,9 +1,10 @@
+import uuid
 import requests
 
 from ovos_plugin_manager.templates.solvers import QuestionSolver
 from ovos_utils.log import LOG
 
-DEFAULT_WEBHOOK_URL = "http://127.0.0.1:5677/webhook/3eb829d2-c64c-479e-a0e2-ed6f7d1aa052"
+DEFAULT_WEBHOOK_URL = "http://127.0.0.1:5677/webhook/Jarvis_n8n"
 DEFAULT_TIMEOUT = 10
 
 
@@ -15,10 +16,15 @@ class JarvisWebhookSolver(QuestionSolver):
         self.timeout = config.get("timeout", DEFAULT_TIMEOUT)
 
     def get_spoken_answer(self, query, lang=None, units=None):
+        session_id = str(uuid.uuid4())
+        payload = {
+            "message": query,
+            "session_id": session_id,
+        }
         try:
             response = requests.post(
                 self.webhook_url,
-                json={"query": query, "lang": lang},
+                json=payload,
                 timeout=self.timeout,
             )
             response.raise_for_status()
@@ -33,7 +39,7 @@ class JarvisWebhookSolver(QuestionSolver):
             return text or None
 
         if isinstance(data, dict):
-            for key in ("output", "text", "response", "answer"):
+            for key in ("output", "text", "response", "answer", "message"):
                 value = data.get(key)
                 if isinstance(value, str) and value.strip():
                     return value.strip()
