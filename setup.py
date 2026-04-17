@@ -5,20 +5,18 @@ from setuptools import setup
 
 BASEDIR = os.path.abspath(os.path.dirname(__file__))
 
-
 def required(requirements_file):
     """Read requirements file and remove comments and empty lines."""
     with open(os.path.join(BASEDIR, requirements_file), "r") as f:
         requirements = f.read().splitlines()
         if "MYCROFT_LOOSE_REQUIREMENTS" in os.environ:
             print("USING LOOSE REQUIREMENTS!")
-            requirements = [r.replace("==", ">=").replace("~=", ">=") for r in requirements]
+            requirements = [r.replace("==", ">=\").replace("~=", ">=\") for r in requirements]
         return [pkg for pkg in requirements if pkg.strip() and not pkg.startswith("#")]
 
 
 with open(os.path.join(BASEDIR, "README.md"), "r") as f:
     long_description = f.read()
-
 
 def get_version():
     """Find the version of the package."""
@@ -59,9 +57,9 @@ setup(
     zip_safe=True,
     keywords="ovos plugin persona solver webhook jarvis",
     entry_points={
-        "opm.plugin.persona": PERSONA_ENTRY_POINT,
-        "neon.plugin.solver": PLUGIN_ENTRY_POINT,
-        "opm.solver": PLUGIN_ENTRY_POINT,
+        "opm.plugin.persona": [PERSONA_ENTRY_POINT],
+        "opm.solver.question": [PLUGIN_ENTRY_POINT],   # modern correct entry point
+        "neon.plugin.solver": [PLUGIN_ENTRY_POINT],    # backward compat alias (deprecated but still works)
     },
     install_requires=required("requirements.txt"),
     long_description=long_description,
