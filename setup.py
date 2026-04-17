@@ -11,7 +11,7 @@ def required(requirements_file):
         requirements = f.read().splitlines()
         if "MYCROFT_LOOSE_REQUIREMENTS" in os.environ:
             print("USING LOOSE REQUIREMENTS!")
-            requirements = [r.replace("==", ">=\").replace("~=", ">=\") for r in requirements]
+            requirements = [r.replace("==", ">=").replace("~=", ">=") for r in requirements]
         return [pkg for pkg in requirements if pkg.strip() and not pkg.startswith("#")]
 
 
@@ -58,8 +58,8 @@ setup(
     keywords="ovos plugin persona solver webhook jarvis",
     entry_points={
         "opm.plugin.persona": [PERSONA_ENTRY_POINT],
-        "opm.solver.question": [PLUGIN_ENTRY_POINT],   # modern correct entry point
-        "neon.plugin.solver": [PLUGIN_ENTRY_POINT],    # backward compat alias (deprecated but still works)
+        "opm.solver.question": [PLUGIN_ENTRY_POINT],
+        "neon.plugin.solver": [PLUGIN_ENTRY_POINT],
     },
     install_requires=required("requirements.txt"),
     long_description=long_description,
